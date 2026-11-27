@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>وقت خانواده</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1a1f;--card:#17262d;--line:#27404a;--acc:#f2b84b;--ok:#5fbf7a;--bad:#e0566a;--ink:#e9eef2;--dim:#92a4ae;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#stage{position:relative;flex:0 0 38vh;min-height:230px}
+#cv{width:100%;height:100%;display:block}
+#hud{position:absolute;inset:0;pointer-events:none;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.pill{background:rgba(10,16,22,.65);border-radius:16px;padding:4px 12px;font-weight:600;font-size:14px}
+#big{text-align:left;direction:rtl;text-shadow:0 2px 10px #000}
+#big b{font-size:34px;font-weight:800;color:var(--acc);line-height:1}
+#big span{font-size:13px;margin-right:6px}
+.res{display:flex;gap:8px;font-size:13px}
+.res span{background:rgba(10,16,22,.65);border-radius:14px;padding:3px 10px}
+#tbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.4)}
+#tbar i{display:block;height:100%;width:0;background:var(--acc)}
+#toast{position:absolute;left:12px;right:12px;bottom:14px;background:rgba(10,16,22,.88);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
+#toast.show{opacity:1}
+#panel{flex:1;overflow-y:auto;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;flex-direction:column;gap:10px;touch-action:pan-y}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m small{display:block;font-size:11px;color:var(--dim);margin-bottom:3px;white-space:nowrap}
+.bar{height:8px;border-radius:5px;background:#0b1317;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.bar i.w{background:var(--bad)}
+#ang{background:var(--bad)}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:600 14px Vazirmatn,Tahoma,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:46px}
+button:active{background:#223841}
+button:disabled{opacity:.4}
+.act button{min-height:56px;font-size:15px;border-color:var(--acc)}
+.seg{display:flex;gap:6px;align-items:center}
+.seg button{min-height:36px;flex:1;font-size:13px}
+.seg button.on{background:var(--acc);color:#1b1405;border-color:var(--acc)}
+.r{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.ic{font-size:24px}
+.t{flex:1;min-width:0}.t b{display:block;font-size:14px}.t em{font-style:normal;color:var(--acc);margin-right:6px}.t small{color:var(--dim);font-size:11.5px}
+.r>button{min-width:84px}
+.st{display:flex;align-items:center;gap:8px}.st button{min-width:42px;padding:0}.st b{min-width:34px;text-align:center}
+h4{margin:2px 0 -4px;font-size:12px;color:var(--dim);font-weight:600}
+.ov{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(7,12,16,.9)}
+.ov[hidden]{display:none}.card{max-width:400px;text-align:center}
+.card h2{margin:0 0 8px;font-size:30px;font-weight:800;color:var(--acc)}
+.card p{line-height:2;color:#cdd8de;font-size:14.5px;margin:8px 0}
+.go{background:var(--acc);color:#1b1405;border:0;border-radius:26px;min-height:52px;padding:0 34px;font-weight:800;font-size:17px;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv"></canvas>
+ <div id="hud"><div class="top"><div class="pill" id="dayp"></div><div id="big"><b id="pc">۳</b><span>توله</span></div></div>
+ <div class="res"><span id="wd"></span><span id="fd"></span></div></div>
+ <div id="tbar"><i id="tb"></i></div><div id="toast"></div></div>
+<div id="panel">
+ <div class="meters">
+  <div class="m"><small id="l1">غذا</small><div class="bar"><i id="m1"></i></div></div>
+  <div class="m"><small id="l2">جا</small><div class="bar"><i id="m2"></i></div></div>
+  <div class="m"><small id="l3">تخت</small><div class="bar"><i id="m3"></i></div></div>
+ </div>
+ <div class="m"><small id="la">خشم مامان گرگ</small><div class="bar"><i id="ang"></i></div></div>
+ <div class="act"><button id="chop">🪓 چوب ببُر</button><button id="farmb">🌱 کشت و برداشت</button></div>
+ <div class="seg"><button data-q="1" class="on">×۱</button><button data-q="10">×۱۰</button><button data-q="100">×۱۰۰</button><button data-t="auto">ساخت خودکار: خاموش</button><button data-t="fast">سرعت ×۱</button></div>
+ <h4>ساخت</h4><div id="shop" style="display:flex;flex-direction:column;gap:8px"></div>
+ <h4>بچه‌ها را به کار بگمار</h4><div id="work" style="display:flex;flex-direction:column;gap:8px"></div>
+</div>
+<div class="ov" id="intro"><div class="card"><h2>وقت خانواده</h2>
+ <p>تو حالا پدر یک خانواده‌ی گرگی هستی. هر شب توله‌های تازه می‌رسند و مامان گرگ انتظار دارد همه غذا، جا و تخت داشته باشند.</p>
+ <p>اگر کم بگذاری خشم مامان بالا می‌رود و وقتی به صد برسد... خودت می‌دانی. ببین چند توله را می‌توانی نگه داری.</p>
+ <button class="go" id="start">شروع</button></div></div>
+<div class="ov" id="end" hidden><div class="card"><h2>مامان گرگ تو را گرفت!</h2><p id="endt"></p><button class="go" id="again">دوباره</button></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fa=n=>String(Math.floor(n)).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+const K=n=>n>=1e4?fa(n/1e3)+" هزار":fa(n);
+const f1=n=>{const r=Math.round(n*10);return fa(r/10|0)+"٫"+fa(r%10)};
+let S,Q=1,best=0,started=false;try{best=+localStorage.getItem("fbest")||0}catch(e){}
+function reset(){S={day:1,t:0,night:0,wood:30,food:12,pups:3,houses:1,beds:3,farms:0,aw:0,ah:0,anger:0,auto:false,fast:false,over:false,cdc:0,cdf:0,acc:0,maxp:3,D:0}}
+reset();
+const price={house:()=>Math.ceil(25*1.05**(S.houses-1)),bed:()=>4,farm:()=>Math.ceil(20*1.12**S.farms)},key={house:"houses",bed:"beds",farm:"farms"};
+function buy(k,lim=Q){let n=0;while(n<lim&&S.wood>=price[k]()){S.wood-=price[k]();S[key[k]]++;n++}}
+const free=()=>S.pups-S.aw-S.ah;
+const SHOP=[["house","🏠","خانه","جای خواب برای ۶ توله"],["bed","🛏️","بستر","یک تخت نرم برای یک توله"],["farm","🌾","مزرعه","+۰٫۶ غذا در ثانیه"]];
+const WORK=[["aw","🪓","چوب‌بری بچه‌ها","هر توله +۰٫۳ چوب در ثانیه"],["ah","🏹","شکار با بچه‌ها","هر توله +۰٫۳۵ غذا در ثانیه"]];
+$("shop").innerHTML=SHOP.map(([k,i,n,d])=>`<div class="r"><span class="ic">${i}</span><div class="t"><b>${n}<em id="o_${k}"></em></b><small>${d}</small></div><button data-buy="${k}" id="c_${k}"></button></div>`).join("");
+$("work").innerHTML=WORK.map(([k,i,n,d])=>`<div class="r"><span class="ic">${i}</span><div class="t"><b>${n}</b><small>${d}</small></div><div class="st"><button data-w="${k}" data-d="-1">−</button><b id="n_${k}">۰</b><button data-w="${k}" data-d="1">+</button></div></div>`).join("");
+let tt;function msg(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),4200)}
+function nightfall(){
+ const p=S.pups,eat=Math.min(S.food,p);S.food-=eat;
+ const f=eat/p,s=Math.min(1,S.houses*6/p),b=Math.min(1,S.beds/p),sat=.45*f+.3*s+.25*b;
+ S.anger=Math.max(0,S.anger+(.85-sat)*45);
+ const born=Math.max(1,Math.round(1+p*.1+S.day*.2));S.pups+=born;S.maxp=Math.max(S.maxp,S.pups);S.night=2.8;S.t=1;
+ let m=`شب ${fa(S.day)}: ${fa(born)} توله‌ی تازه رسید.`;if(f<1)m+=" گرسنه‌اند!";if(s<1)m+=" جای خواب کم است!";if(b<1)m+=" تخت کم است!";if(f>=1&&s>=1&&b>=1)m+=" مامان راضی است.";
+ msg(m);
+ if(S.anger>=100){S.over=true;S.anger=100;if(S.maxp>best){best=S.maxp;try{localStorage.setItem("fbest",best)}catch(e){}}
+  $("endt").textContent=`خانواده‌ات به ${fa(S.maxp)} توله رسید و ${fa(S.day)} شب دوام آوردی. بهترین رکورد: ${fa(best)} توله.`;setTimeout(()=>$("end").hidden=false,900)}
+}
+function update(dt){
+ if(S.over||!started)return;
+ S.cdc-=dt;S.cdf-=dt;
+ if(S.night>0){S.night-=dt;if(S.night<=0){S.day++;S.t=0}return}
+ dt*=S.fast?3:1;S.t+=dt/20;
+ S.wood+=S.aw*.3*dt;S.food+=(S.farms*.6+S.ah*.35)*dt;
+ S.acc+=dt;if(S.auto&&S.acc>=1){S.acc=0;const nh=Math.ceil(S.pups*1.2/6)-S.houses;if(nh>0)buy("house",nh);const nb=Math.ceil(S.pups*1.2)-S.beds;if(nb>0)buy("bed",nb)}
+ if(S.t>=1)nightfall();
+}
+$("panel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!started||S.over)return;
+ if(b.dataset.buy)buy(b.dataset.buy);
+ else if(b.dataset.w){const k=b.dataset.w;if(+b.dataset.d>0)S[k]+=Math.min(Q,free());else S[k]-=Math.min(Q,S[k])}
+ else if(b.dataset.q){Q=+b.dataset.q;document.querySelectorAll("[data-q]").forEach(x=>x.classList.toggle("on",x===b))}
+ else if(b.dataset.t=="auto"){S.auto=!S.auto;b.textContent="ساخت خودکار: "+(S.auto?"روشن":"خاموش");b.classList.toggle("on",S.auto)}
+ else if(b.dataset.t=="fast"){S.fast=!S.fast;b.textContent="سرعت ×"+(S.fast?"۳":"۱");b.classList.toggle("on",S.fast)}
+});
+$("chop").addEventListener("pointerdown",()=>{if(started&&!S.over&&S.cdc<=0&&!S.night){S.wood+=4;S.cdc=.45}});
+$("farmb").addEventListener("pointerdown",()=>{if(started&&!S.over&&S.cdf<=0&&!S.night){S.food+=3+S.farms*.5;S.cdf=.45}});
+$("start").onclick=()=>{$("intro").hidden=true;started=true;msg("شب که برسد توله‌های تازه می‌رسند. غذا، خانه و تخت فراهم کن.")};
+$("again").onclick=()=>{reset();$("end").hidden=true;document.querySelectorAll("[data-t]").forEach(b=>b.classList.remove("on"));document.querySelector('[data-t=auto]').textContent="ساخت خودکار: خاموش";document.querySelector('[data-t=fast]').textContent="سرعت ×۱"};
+function ui(){
+ $("dayp").textContent=(S.night>0?"شب ":"روز ")+fa(S.day);$("pc").textContent=K(S.pups);
+ $("wd").textContent="🪵 "+K(S.wood)+" (+"+f1(S.aw*.3)+")";$("fd").textContent="🍖 "+K(S.food)+" (+"+f1(S.farms*.6+S.ah*.35)+")";
+ const p=S.pups,r=[S.food/p,S.houses*6/p,S.beds/p];
+ [["غذا",S.food,p],["جا",S.houses*6,p],["تخت",S.beds,p]].forEach(([n,a,b],i)=>{$("l"+(i+1)).textContent=`${n} ${K(a)}/${K(b)}`;const m=$("m"+(i+1));m.style.width=Math.min(1,r[i])*100+"%";m.classList.toggle("w",r[i]<1)});
+ const a=S.anger;$("ang").style.width=a+"%";$("la").textContent="خشم مامان گرگ — "+(a<25?"آرام":a<55?"بی‌حوصله":a<80?"عصبانی":"خطرناک!");
+ $("tb").style.width=(S.night>0?100:S.t*100)+"%";
+ SHOP.forEach(([k])=>{$("o_"+k).textContent=fa(S[key[k]]);const c=$("c_"+k);c.textContent=fa(price[k]())+" 🪵";c.disabled=S.wood<price[k]()});
+ WORK.forEach(([k])=>$("n_"+k).textContent=fa(S[k]));
+ $("chop").disabled=S.cdc>0||S.night>0;$("farmb").disabled=S.cdf>0||S.night>0;
+ $("farmb").textContent="🌱 کشت (+"+f1(3+S.farms*.5)+")";
+}
+const cv=$("cv"),g=cv.getContext("2d");let W,H;
+function fit(){const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
+addEventListener("resize",fit);fit();
+const hs=(i,k)=>{const x=Math.sin(i*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)};
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const COLS=["#9aa7b4","#b5aa9a","#7d8794","#c4bcae","#8b7f73"];
+function wolf(x,y,s,c,dir,mood){
+ g.save();g.translate(x,y);g.scale(s*dir,s);g.fillStyle=c;
+ g.beginPath();g.ellipse(0,0,8,5,0,0,7);g.fill();
+ g.beginPath();g.moveTo(-7,-1);g.quadraticCurveTo(-15,-5,-12,-10);g.quadraticCurveTo(-8,-5,-6,1);g.fill();
+ g.fillRect(-5,3,2.4,4);g.fillRect(3,3,2.4,4);
+ g.beginPath();g.arc(8,-4,4.4,0,7);g.fill();
+ g.beginPath();g.moveTo(5.5,-7.5);g.lineTo(6.5,-12.5);g.lineTo(9,-8);g.fill();
+ g.beginPath();g.moveTo(8.5,-8);g.lineTo(11,-12.5);g.lineTo(12,-6.5);g.fill();
+ g.fillStyle="rgba(255,255,255,.35)";g.beginPath();g.ellipse(12,-2.6,2.6,1.8,0,0,7);g.fill();
+ g.fillStyle=mood>50?"#ff4d5e":"#151515";g.beginPath();g.arc(10,-4.8,mood>50?1.2:.9,0,7);g.fill();
+ if(mood>50){g.strokeStyle="#ff4d5e";g.lineWidth=.8;g.beginPath();g.moveTo(8,-7.4);g.lineTo(11.4,-5.8);g.stroke()}
+ g.restore()}
+function houseXY(i,cols){return[26+(i%cols)*44+((i/cols|0)%2)*14,H*.5+(i/cols|0)*20+24]}
+function draw(now){
+ const tgt=S.night>0?1:S.t>.78?(S.t-.78)/.22*.85:0;S.D+=(tgt-S.D)*.05;const d=S.D;
+ const top=mix([142,197,214],[7,11,24],d),bot=mix([216,239,228],[26,42,58],d);
+ const sk=g.createLinearGradient(0,0,0,H*.55);sk.addColorStop(0,`rgb(${top})`);sk.addColorStop(1,`rgb(${bot})`);g.fillStyle=sk;g.fillRect(0,0,W,H);
+ g.fillStyle="#fff";for(let i=0;i<30;i++){g.globalAlpha=d*(.4+hs(i,9)*.6);g.fillRect(hs(i,1)*W,hs(i,2)*H*.4,1.6,1.6)}g.globalAlpha=1;
+ if(d<.55){const sx=W*(.1+.8*S.t),sy=H*.34-Math.sin(S.t*Math.PI)*H*.22;g.fillStyle="#ffe08a";g.beginPath();g.arc(sx,sy,15,0,7);g.fill()}
+ else{g.fillStyle="#e8eef7";g.beginPath();g.arc(W*.22,H*.2,15,0,7);g.fill();g.fillStyle=`rgb(${top})`;g.beginPath();g.arc(W*.22+7,H*.2-4,13,0,7);g.fill()}
+ g.fillStyle=`rgb(${mix([88,140,92],[24,44,40],d)})`;g.beginPath();g.moveTo(0,H*.5);g.quadraticCurveTo(W*.5,H*.38,W,H*.5);g.lineTo(W,H);g.lineTo(0,H);g.fill();
+ const cols=Math.max(3,Math.floor(W*.6/44)),nh=Math.min(S.houses,cols*3);
+ for(let i=0;i<nh;i++){const[x,y]=houseXY(i,cols);g.fillStyle="#6b5646";g.fillRect(x-14,y-18,28,18);g.fillStyle="#3a4a63";g.beginPath();g.moveTo(x-18,y-18);g.lineTo(x,y-32);g.lineTo(x+18,y-18);g.fill();g.fillStyle="#2c3a48";g.fillRect(x-4,y-13,8,8);g.fillStyle="#2a2018";g.fillRect(x+6,y-12,6,12)}
+ for(let n=0;n<Math.min(S.farms,9);n++){const x=W*.6+(n%3)*28,y=H*.8+(n/3|0)*15;g.fillStyle="#5a4332";g.fillRect(x,y,24,10);g.fillStyle="#7bcf7a";for(let k=0;k<5;k++)g.fillRect(x+3+k*4.5,y-3,1.6,6)}
+ const np=Math.min(S.pups,160);
+ for(let i=0;i<np;i++){const sp=.5+hs(i,4),ph=hs(i,3)*6.28,x=14+hs(i,1)*W*.58+Math.sin(now*sp*.5+ph)*14,y=H*.6+hs(i,2)*H*.34+Math.sin(now*.7*sp+ph*2)*4-Math.abs(Math.sin(now*3*sp+ph))*1.5;
+  wolf(x,y,.8+hs(i,6)*.25,COLS[i%5],Math.cos(now*sp*.5+ph)>0?1:-1,0)}
+ const sh=S.anger>80?Math.sin(now*40)*1.5:0;wolf(W-52+sh,H*.68,3.2,"#b8c0cc",-1,S.anger);
+ g.fillStyle=`rgba(4,8,24,${d*.45})`;g.fillRect(0,0,W,H);
+ if(d>.3){g.fillStyle="#ffc85a";g.shadowColor="#ffc85a";g.shadowBlur=10;for(let i=0;i<nh;i++){const[x,y]=houseXY(i,cols);g.globalAlpha=d;g.fillRect(x-4,y-13,8,8)}g.shadowBlur=0;g.globalAlpha=1}
+}
+let last=0,uiT=0;
+function loop(ts){const dt=Math.min(.1,(ts-last)/1000||0);last=ts;update(dt);draw(ts/1000);uiT+=dt;if(uiT>.1){uiT=0;ui()}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
